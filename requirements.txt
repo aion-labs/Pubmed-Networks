@@ -1,0 +1,21 @@
+# PubMed Gene Co-citation Network Analysis
+# Python dependencies
+
+# Optional: Progress bars during processing
+tqdm>=4.65.0
+
+# Note: This project primarily uses Python standard library modules:
+# - sqlite3 (built-in)
+# - gzip (built-in)
+# - xml.etree.ElementTree (built-in)
+# - json (built-in)
+# - pathlib (built-in)
+# - argparse (built-in)
+# - csv (built-in)
+# - collections (built-in)
+# - typing (built-in)
+# - urllib (built-in)
+# - datetime (built-in)
+# - subprocess (built-in)
+
+# Python 3.6+ is required
