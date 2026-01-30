@@ -1,6 +1,47 @@
-# PubMed Gene Co-citation Network Analysis
+# PubMed Co-citation Network Analysis
 
-Build gene co-citation networks from PubMed literature based on MeSH terms or starting genes, with support for date range filtering and organism-specific analysis including ortholog mapping.
+Build co-citation networks from PubMed literature with support for genes, cell types, and drugs. Analyze disease-entity relationships based on MeSH terms with date range filtering and organism-specific analysis including ortholog mapping.
+
+## Versions
+
+This repository contains two versions of the pipeline:
+
+### **Version 2 (v2/)** - Multi-Entity Network Analysis ⭐ **RECOMMENDED**
+- **Nodes**: Genes, Cell Types (Cell Ontology), and Drugs (DrugBank)
+- **Edges**: Co-citation relationships between any entity types
+- **Features**: MeSH-to-Cell Ontology mapping, drug target genes, enhanced HTML visualizations
+- **Use case**: Comprehensive disease analysis including cellular and therapeutic context
+- **Documentation**: [v2/README.md](v2/README.md)
+
+### **Version 1 (v1/)** - Gene-Only Network Analysis (Legacy)
+- **Nodes**: Genes only
+- **Edges**: Gene co-citation relationships
+- **Features**: MeSH-based or gene-centered networks, human-centric filtering
+- **Use case**: Gene-focused interaction analysis
+- **Documentation**: See below for v1 documentation
+
+## Quick Start
+
+### For Multi-Entity Analysis (v2 - Recommended)
+
+See the [v2/README.md](v2/README.md) for complete documentation.
+
+```bash
+# Build databases (one-time setup)
+cd v2
+bash build_databases.sh
+
+# Run multi-entity analysis
+bash run_multi_entity_analysis.sh "Psoriasis" 2014 2024
+```
+
+### For Gene-Only Analysis (v1 - Legacy)
+
+Continue reading below for v1 documentation.
+
+---
+
+# Version 1 (v1/) - Gene Co-citation Network Analysis
 
 ## Overview
 
@@ -26,9 +67,26 @@ This pipeline creates networks where:
 ```
 pubmed-gene-network/
 ├── README.md                    # This file
-├── requirements.txt             # Python dependencies
+├── requirements.txt             # Python dependencies (v1)
 ├── LICENSE                      # License information
-├── src/                         # Source code
+├── v2/                          # Version 2: Multi-entity analysis ⭐
+│   ├── README.md                # v2 documentation
+│   ├── WORKFLOW.md              # Pipeline workflow guide
+│   ├── USAGE_GUIDE.md           # Quick usage guide
+│   ├── MULTI_ENTITY_BUILD_GUIDE.md  # Database build guide
+│   ├── build_databases.sh       # One-time database setup
+│   ├── run_multi_entity_analysis.sh  # Run analysis
+│   ├── 0_build_mesh_cell_mapping.py  # MeSH to Cell Ontology
+│   ├── 1_download_gene_data.py       # Download NCBI data
+│   ├── 2_parse_gene_data.py          # Parse gene data
+│   ├── 3_extract_mesh_pubmed_database.py  # Extract MeSH-PMID
+│   ├── 4_build_cell_database.py      # Build cell type database
+│   ├── 5_build_drug_database.py      # Build drug database
+│   ├── 6_query_multi_entity_network.py  # Query network
+│   ├── 7_export_dot.py               # Export to DOT format
+│   ├── 8_generate_html.py            # Generate HTML visualization
+│   └── utils.py                 # Shared utilities
+├── v1/                          # Version 1: Gene-only analysis (legacy)
 │   ├── utils.py                 # Shared utility functions
 │   ├── run_analysis.py          # Master script (recommended)
 │   ├── 0_build_gene_pmid_filter.py    # Build human-centric filters
@@ -40,12 +98,12 @@ pubmed-gene-network/
 │   ├── 6_generate_html.py             # Generate HTML visualization
 │   ├── build_gene_interaction_network.py  # Build gene-based network
 │   └── query_notochord.py             # Query genes for specific terms
-├── docs/                        # Documentation
+├── docs/                        # v1 Documentation
 │   ├── README.md                # Original detailed documentation
 │   ├── USAGE_GUIDE.md           # Quick usage guide
 │   ├── README_GENE_NETWORK.md   # Gene network documentation
-│   └── FILTERING_STRATEGY.md    # Database filtering details
-└── examples/                    # Example scripts
+│   └── FILTERING_STRATEGY.md    # Database filtering strategy
+└── examples/                    # v1 Example scripts
     └── example_usage.sh         # Example commands
 ```
 
@@ -71,14 +129,14 @@ pip install -r requirements.txt
 mkdir -p /data /results /scratch
 ```
 
-5. Update the PubMed XML path in `src/utils.py` if you placed files in a different location
+5. Update the PubMed XML path in `v1/utils.py` if you placed files in a different location
 
 ### First Time Setup
 
 Run the master script with `--setup` to create the databases:
 
 ```bash
-python src/run_analysis.py --setup
+python v1/run_analysis.py --setup
 ```
 
 This will:
@@ -89,7 +147,7 @@ This will:
 
 You can check setup status at any time:
 ```bash
-python src/run_analysis.py --check-setup
+python v1/run_analysis.py --check-setup
 ```
 
 ### Generate a Network
@@ -99,7 +157,7 @@ Once setup is complete, you can generate networks in two ways:
 #### Option 1: MeSH-based Network (Topic-focused)
 
 ```bash
-python src/run_analysis.py \
+python v1/run_analysis.py \
     --mesh "Chordoma" \
     --year-start 2014 \
     --year-end 2024 \
@@ -111,7 +169,7 @@ python src/run_analysis.py \
 #### Option 2: Gene-based Network (Gene-centered)
 
 ```bash
-python src/build_gene_interaction_network.py \
+python v1/build_gene_interaction_network.py \
     --gene IL17A \
     --year-start 2014 \
     --year-end 2024 \
@@ -126,10 +184,10 @@ Both network types produce compatible JSON output. Generate visualizations:
 
 ```bash
 # Generate interactive HTML
-python src/6_generate_html.py /results/Chordoma_2014_2024_human_only/network_data.json
+python v1/6_generate_html.py /results/Chordoma_2014_2024_human_only/network_data.json
 
 # Generate DOT file for Graphviz
-python src/5_export_dot.py /results/Chordoma_2014_2024_human_only/network_data.json
+python v1/5_export_dot.py /results/Chordoma_2014_2024_human_only/network_data.json
 dot -Tsvg network.dot -o network.svg
 ```
 
@@ -206,7 +264,7 @@ See [examples/example_usage.sh](examples/example_usage.sh) for various usage exa
 ### Example 1: Chordoma Network (Last 10 Years)
 
 ```bash
-python src/run_analysis.py \
+python v1/run_analysis.py \
     --mesh "Chordoma" \
     --year-start 2014 \
     --year-end 2024 \
@@ -218,7 +276,7 @@ python src/run_analysis.py \
 ### Example 2: IL17A Interaction Network
 
 ```bash
-python src/build_gene_interaction_network.py \
+python v1/build_gene_interaction_network.py \
     --gene IL17A \
     --year-start 2014 \
     --year-end 2024 \
@@ -230,7 +288,7 @@ python src/build_gene_interaction_network.py \
 ### Example 3: TNF Network (Recent, Human Only)
 
 ```bash
-python src/build_gene_interaction_network.py \
+python v1/build_gene_interaction_network.py \
     --gene TNF \
     --year-start 2020 \
     --year-end 2024 \
@@ -255,7 +313,7 @@ See [requirements.txt](requirements.txt) for complete list.
    - **Download from**: https://ftp.ncbi.nlm.nih.gov/pubmed/baseline/
    - **Format**: Compressed XML files (`.xml.gz`)
    - **Size**: ~1000+ files, several hundred GB
-   - **Expected location**: `/data/pubmed-baseline/` (or configure in `src/utils.py`)
+   - **Expected location**: `/data/pubmed-baseline/` (or configure in `v1/utils.py`)
    - **Contents**: Complete PubMed article metadata including MeSH terms, PMIDs, titles, and publication years
    - **Alternative**: Use updatefiles from https://ftp.ncbi.nlm.nih.gov/pubmed/updatefiles/ for more recent data
 
@@ -298,7 +356,7 @@ Setup creates these files in `/data/`:
 
 ## Troubleshooting
 
-**Missing database files**: Ensure setup completed successfully with `python src/run_analysis.py --check-setup`
+**Missing database files**: Ensure setup completed successfully with `python v1/run_analysis.py --check-setup`
 
 **No results**: Try relaxing filters (lower thresholds) or check MeSH term/gene symbol spelling
 
